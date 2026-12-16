@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b0a">
+<title>MONOLITH — Trading Performance System</title>
+<style>
+:root{--bg:#080b0a;--panel:#101614;--panel2:#151d19;--line:#26332c;--text:#edf4ef;--muted:#91a198;--green:#39d98a;--green2:#173e2b;--red:#ff7373;--amber:#e7c477}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#183024 0%,var(--bg) 48%);color:var(--text);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.shell{max-width:1120px;margin:auto;padding:22px 18px 50px}
+header{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border:1px solid #4c715b;background:linear-gradient(145deg,#1c3327,#0d1511);display:grid;place-items:center;border-radius:10px;color:var(--green);font-weight:900;letter-spacing:-2px;font-size:21px}
+h1{font-size:20px;letter-spacing:.22em;margin:0;font-weight:800}.sub{font-size:10px;letter-spacing:.19em;color:var(--muted);margin-top:3px}
+.topnote{font-size:11px;color:var(--muted);letter-spacing:.1em;text-align:right}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}.tab{border:1px solid var(--line);background:#0e1411;color:var(--muted);padding:10px 14px;border-radius:9px}.tab.active{background:var(--green2);border-color:#326747;color:#caffdc}
+h2{font-size:18px;margin:0 0 4px} .desc{color:var(--muted);font-size:13px;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card{background:linear-gradient(160deg,#131b17,#0e1411);border:1px solid var(--line);border-radius:13px;padding:16px;min-width:0}
+.metric-label{font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}.metric{font-size:26px;font-weight:750;margin-top:7px;letter-spacing:-.04em;overflow-wrap:anywhere}.positive{color:var(--green)}.negative{color:var(--red)}.neutral{color:var(--text)}
+.split{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;margin-top:12px}.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.small{font-size:12px;color:var(--muted)}.bars{display:flex;align-items:end;gap:10px;height:150px;padding:10px 2px 0;border-bottom:1px solid var(--line)}
+.barcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:6px;min-width:0}.bar{width:min(34px,70%);min-height:3px;border-radius:5px 5px 1px 1px;background:var(--green);opacity:.9}.bar.loss{background:var(--red)}.barlabel{font-size:10px;color:var(--muted);white-space:nowrap}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:12px;color:#b7c5bc}input,select,textarea{width:100%;background:#090e0b;color:var(--text);border:1px solid #2b3931;border-radius:8px;padding:11px 12px;outline:none}input:focus,select:focus,textarea:focus{border-color:#4c9d6a;box-shadow:0 0 0 2px #39d98a18}textarea{min-height:76px;resize:vertical}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.btn{border:1px solid #345b42;background:#173b28;color:#d8ffe5;padding:10px 15px;border-radius:8px;font-weight:650}.btn:hover{filter:brightness(1.12)}.btn.secondary{background:#121a15;border-color:var(--line);color:#c4d0c8}.btn.danger{background:#291617;border-color:#673336;color:#ffcaca}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px}.toolbar>*{flex:1;min-width:135px}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:11px}table{width:100%;border-collapse:collapse;min-width:720px;background:#0e1411}th,td{text-align:left;padding:12px 13px;border-bottom:1px solid #202b24;font-size:12px}th{color:var(--muted);font-weight:600;background:#121a15;letter-spacing:.06em;text-transform:uppercase}td{color:#dce6df}tr:last-child td{border-bottom:0}.pill{display:inline-block;border-radius:30px;padding:4px 8px;font-size:10px;font-weight:700}.pill.win{background:#153b28;color:#80efad}.pill.loss{background:#401d20;color:#ff9b9b}.empty{padding:35px 15px;text-align:center;color:var(--muted);border:1px dashed #334138;border-radius:10px}
+.hidden{display:none!important}.periods{display:flex;gap:7px}.periods button{padding:7px 10px;font-size:11px}.periods .active{border-color:#4c9d6a;background:#173b28;color:#d8ffe5}
+footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:#728078;font-size:11px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}.topnote{display:none}.shell{padding:17px 13px 35px}.metric{font-size:23px}}
+@media(max-width:420px){.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.grid{gap:8px}.card{padding:13px}.metric{font-size:21px}h1{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+ <div class="brand"><div class="mark">M</div><div><h1>MONOLITH</h1><div class="sub">TRADING PERFORMANCE SYSTEM</div></div></div>
+ <div class="topnote">DISCIPLINE · DATA · CONSISTENCY<br><span id="today"></span></div>
+</header>
+<nav>
+ <button class="tab active" data-view="dashboard">Overview</button>
+ <button class="tab" data-view="new">New trade</button>
+ <button class="tab" data-view="history">History</button>
+ <button class="tab" data-view="analysis">Analytics</button>
+</nav>
+
+<section id="dashboard" class="view">
+ <h2>Panel general</h2><p class="desc">Una lectura clara de tu rendimiento. Los datos se actualizan al registrar operaciones.</p>
+ <div class="grid">
+  <div class="card"><div class="metric-label">Resultado neto</div><div class="metric neutral" id="m-net">$0.00</div><div class="small">Suma de resultados registrados</div></div>
+  <div class="card"><div class="metric-label">Operaciones</div><div class="metric" id="m-count">0</div><div class="small">Total del historial</div></div>
+  <div class="card"><div class="metric-label">Win rate</div><div class="metric" id="m-win">0%</div><div class="small">Operaciones positivas / total</div></div>
+  <div class="card"><div class="metric-label">Profit factor</div><div class="metric" id="m-pf">—</div><div class="small">Ganancias brutas / pérdidas brutas</div></div>
+ </div>
+ <div class="split">
+  <div class="card"><div class="sectionhead"><div><b>Últimos 7 días</b><div class="small">Resultado diario, en la divisa seleccionada</div></div><select id="dash-currency" aria-label="Divisa del panel"></select></div><div id="week-bars" class="bars"></div></div>
+  <div class="card"><div class="sectionhead"><b>Resumen rápido</b><span class="small">Acumulado</span></div>
+   <div class="metric positive" id="m-wins">0</div><div class="small">Operaciones positivas</div><div style="height:12px"></div>
+   <div class="metric negative" id="m-losses">0</div><div class="small">Operaciones negativas</div><div style="height:12px"></div>
+   <div class="metric" id="m-best">—</div><div class="small">Mejor operación</div>
+  </div>
+ </div>
+</section>
+
+<section id="new" class="view hidden">
+ <h2 id="form-title">Registrar operación</h2><p class="desc">Cargá el resultado una vez que la operación esté cerrada.</p>
+ <form id="trade-form" class="card">
+  <input type="hidden" id="edit-id">
+  <div class="formgrid">
+   <div class="field"><label for="date">Fecha y hora</label><input id="date" type="datetime-local" required></div>
+   <div class="field"><label for="market">Mercado</label><select id="market"><option>Forex</option><option>Futuros</option><option>Acciones</option><option>Criptomonedas</option><option>Índices</option><option>Materias primas</option><option>Otro</option></select></div>
+   <div class="field"><label for="asset">Activo / par</label><input id="asset" placeholder="Ej. EUR/USD, NASDAQ, BTC/USD" required></div>
+   <div class="field"><label for="side">Dirección</label><select id="side"><option value="Buy">Buy / Compra</option><option value="Sell">Sell / Venta</option></select></div>
+   <div class="field"><label for="broker">Broker</label><input id="broker" placeholder="Ej. Broker o plataforma"></div>
+   <div class="field"><label for="account">Cuenta</label><input id="account" placeholder="Ej. Demo, evaluación, personal"></div>
+   <div class="field"><label for="amount">Resultado neto</label><input id="amount" type="number" step="0.01" placeholder="Ej. 25.50 o -12.00" required></div>
+   <div class="field"><label for="currency">Divisa del resultado</label><select id="currency"><option>USD</option><option>ARS</option><option>EUR</option><option>GBP</option><option>USDT</option><option>Otra</option></select></div>
+   <div class="field"><label for="status">Resultado</label><select id="status"><option value="auto">Automático según importe</option><option value="win">Profit</option><option value="loss">Loss</option><option value="breakeven">Break-even</option></select></div>
+   <div class="field"><label for="setup">Estrategia (opcional)</label><input id="setup" placeholder="Ej. Pullback, ruptura..."></div>
+   <div class="field full"><label for="notes">Notas / observaciones</label><textarea id="notes" placeholder="¿Por qué entraste? ¿Seguiste tu plan? ¿Qué aprendiste?"></textarea></div>
+  </div>
+  <div class="actions"><button class="btn" type="submit" id="save-btn">Guardar operación</button><button class="btn secondary" type="button" id="reset-btn">Limpiar</button></div>
+ </form>
+</section>
+
+<section id="history" class="view hidden">
+ <h2>Historial</h2><p class="desc">Consultá, filtrá, editá o eliminá tus registros.</p>
+ <div class="toolbar"><input id="search" placeholder="Buscar activo, broker o estrategia"><select id="filter-market"><option value="">Todos los mercados</option></select><select id="filter-result"><option value="">Todos los resultados</option><option value="win">Profit</option><option value="loss">Loss</option><option value="breakeven">Break-even</option></select><select id="filter-currency"><option value="">Todas las divisas</option></select></div>
+ <div class="actions" style="margin:0 0 12px"><button class="btn secondary" id="export-btn" type="button">Exportar copia de seguridad</button><button class="btn secondary" id="import-btn" type="button">Importar copia</button><input id="import-file" type="file" accept="application/json,.json" hidden></div><div id="history-table"></div>
+</section>
+
+<section id="analysis" class="view hidden">
+ <h2>Analytics</h2><p class="desc">Compará períodos y revisá tus números sin mezclar divisas distintas.</p>
+ <div class="toolbar"><div class="periods"><button class="btn secondary active" data-period="week">Semana</button><button class="btn secondary" data-period="month">Mes</button><button class="btn secondary" data-period="all">Todo</button></div><select id="analysis-currency"></select></div>
+ <div class="grid">
+  <div class="card"><div class="metric-label">Resultado del período</div><div class="metric" id="a-net">$0</div></div>
+  <div class="card"><div class="metric-label">Operaciones</div><div class="metric" id="a-count">0</div></div>
+  <div class="card"><div class="metric-label">Win rate</div><div class="metric" id="a-win">0%</div></div>
+  <div class="card"><div class="metric-label">Promedio por operación</div><div class="metric" id="a-avg">$0</div></div>
+ </div>
+ <div class="split">
+  <div class="card"><b>Desglose</b><div style="height:14px"></div><div class="small">Ganancia bruta</div><div class="metric positive" id="a-grosswin">$0</div><div style="height:12px"></div><div class="small">Pérdida bruta</div><div class="metric negative" id="a-grossloss">$0</div></div>
+  <div class="card"><b>Por mercado</b><div id="market-breakdown" style="margin-top:13px"></div></div>
+ </div>
+</section>
+
+<footer><span>MONOLITH · PRIVATE JOURNAL</span><span>Los registros se guardan en este dispositivo.</span><span id="storage-state">Local storage active</span></footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='monolith_trades_v1';
+let trades=load(), period='week';
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(trades));$('storage-state').textContent='Guardado localmente'}
+function money(n,c){return new Intl.NumberFormat('es-AR',{style:'currency',currency:c==='USDT'?'USD':c==='Otra'?'USD':c||'USD',maximumFractionDigits:2}).format(n)+(c==='USDT'?' USDT':'')}
+function signClass(n){return n>0?'positive':n<0?'negative':'neutral'}
+function resultOf(t){if(t.status==='win'||t.status==='loss'||t.status==='breakeven')return t.status;return t.amount>0?'win':t.amount<0?'loss':'breakeven'}
+function localDate(d){const x=new Date(d);return isNaN(x)?'':x.toLocaleDateString('es-AR')}
+function todayISO(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
+function setView(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==v));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view===v));if(v==='history')renderHistory();if(v==='analysis')renderAnalysis();if(v==='dashboard')renderDashboard()}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+function currencies(){return [...new Set(trades.map(t=>t.currency||'USD'))].sort()}
+function fillCurrencySelect(el,includeAll=false){const old=el.value;el.innerHTML=(includeAll?'<option value="">Todas</option>':'')+currencies().map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');if([...el.options].some(o=>o.value===old))el.value=old;else if(!includeAll&&el.options.length)el.value=el.options[0].value}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function sum(arr){return arr.reduce((s,t)=>s+Number(t.amount||0),0)}
+function renderDashboard(){
+ const total=trades.length,wins=trades.filter(t=>resultOf(t)==='win'),losses=trades.filter(t=>resultOf(t)==='loss');
+ const cur=$('dash-currency').value||currencies()[0]||'USD',same=trades.filter(t=>(t.currency||'USD')===cur),grossWin=sum(same.filter(t=>t.amount>0)),grossLoss=Math.abs(sum(same.filter(t=>t.amount<0))),net=sum(same);
+ $('m-net').textContent=money(net,cur);$('m-net').className='metric '+signClass(net);$('m-count').textContent=total;$('m-win').textContent=total?(wins.length/total*100).toFixed(1)+'%':'0%';$('m-pf').textContent=grossLoss? (grossWin/grossLoss).toFixed(2):grossWin?'∞':'—';$('m-wins').textContent=wins.length;$('m-losses').textContent=losses.length;
+ const best=same.length?Math.max(...same.map(t=>t.amount)):null;$('m-best').textContent=best===null?'—':money(best,cur);$('m-best').className='metric '+signClass(best||0);
+ const days=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let key=d.toISOString().slice(0,10);days.push({key,label:d.toLocaleDateString('es-AR',{weekday:'short'}),v:sum(same.filter(t=>(t.date||'').slice(0,10)===key))})}
+ const max=Math.max(1,...days.map(d=>Math.abs(d.v)));$('week-bars').innerHTML=days.map(d=>`<div class="barcol"><div class="small">${d.v?esc(money(d.v,cur)):''}</div><div class="bar ${d.v<0?'loss':''}" style="height:${Math.max(3,Math.abs(d.v)/max*85)}px"></div><div class="barlabel">${d.label}</div></div>`).join('');
+}
+function resetForm(){ $('trade-form').reset();$('edit-id').value='';$('date').value=todayISO();$('form-title').textContent='Registrar operación';$('save-btn').textContent='Guardar operación'}
+$('trade-form').addEventListener('submit',e=>{e.preventDefault();const id=$('edit-id').value;const amount=Number($('amount').value);let status=$('status').value;if(status==='auto')status=amount>0?'win':amount<0?'loss':'breakeven';
+ const t={id:id||String(Date.now()),date:$('date').value,market:$('market').value,asset:$('asset').value.trim().toUpperCase(),side:$('side').value,broker:$('broker').value.trim(),account:$('account').value.trim(),amount,currency:$('currency').value,status,setup:$('setup').value.trim(),notes:$('notes').value.trim()};
+ if(id)trades=trades.map(x=>x.id===id?t:x);else trades.unshift(t);persist();resetForm();setView('dashboard')});
+$('reset-btn').addEventListener('click',resetForm);
+function editTrade(id){const t=trades.find(x=>x.id===id);if(!t)return;setView('new');$('edit-id').value=t.id;['date','market','asset','side','broker','account','amount','currency','status','setup','notes'].forEach(k=>$(k).value=t[k]??'');$('form-title').textContent='Editar operación';$('save-btn').textContent='Guardar cambios';}
+function deleteTrade(id){if(!confirm('¿Eliminar esta operación?'))return;trades=trades.filter(t=>t.id!==id);persist();renderHistory();renderDashboard();renderAnalysis()}
+function renderHistory(){
+ const q=$('search').value.toLowerCase(),m=$('filter-market').value,r=$('filter-result').value,c=$('filter-currency').value;
+ const rows=trades.filter(t=>(!q||[t.asset,t.broker,t.setup,t.notes,t.account].join(' ').toLowerCase().includes(q))&&(!m||t.market===m)&&(!r||resultOf(t)===r)&&(!c||t.currency===c));
+ if(!rows.length){$('history-table').innerHTML='<div class="empty">Todavía no hay operaciones que coincidan con estos filtros.</div>';return}
+ $('history-table').innerHTML=`<div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Activo</th><th>Mercado</th><th>Dirección</th><th>Broker / cuenta</th><th>Resultado</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>${rows.map(t=>`<tr><td>${localDate(t.date)}</td><td><b>${esc(t.asset)}</b></td><td>${esc(t.market)}</td><td>${esc(t.side)}</td><td>${esc(t.broker||'—')}<br><span class="small">${esc(t.account||'')}</span></td><td class="${signClass(t.amount)}">${esc(money(t.amount,t.currency))}</td><td><span class="pill ${resultOf(t)}">${resultOf(t)==='win'?'PROFIT':resultOf(t)==='loss'?'LOSS':'BREAK-EVEN'}</span></td><td><button class="btn secondary" onclick="editTrade('${t.id}')">Editar</button> <button class="btn danger" onclick="deleteTrade('${t.id}')">Borrar</button></td></tr>`).join('')}</tbody></table></div>`;
+}
+['search','filter-market','filter-result','filter-currency'].forEach(id=>$(id).addEventListener('input',renderHistory));
+function periodTrades(){let arr=trades;const now=new Date();if(period==='week'){const start=new Date();start.setDate(now.getDate()-6);start.setHours(0,0,0,0);arr=arr.filter(t=>new Date(t.date)>=start)}else if(period==='month'){arr=arr.filter(t=>{let d=new Date(t.date);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()})}return arr}
+function renderAnalysis(){
+ const cur=$('analysis-currency').value||currencies()[0]||'USD',arr=periodTrades().filter(t=>(t.currency||'USD')===cur),w=arr.filter(t=>t.amount>0),l=arr.filter(t=>t.amount<0),net=sum(arr),grossW=sum(w),grossL=sum(l);
+ $('a-net').textContent=money(net,cur);$('a-net').className='metric '+signClass(net);$('a-count').textContent=arr.length;$('a-win').textContent=arr.length?(arr.filter(t=>resultOf(t)==='win').length/arr.length*100).toFixed(1)+'%':'0%';$('a-avg').textContent=money(arr.length?net/arr.length:0,cur);$('a-grosswin').textContent=money(grossW,cur);$('a-grossloss').textContent=money(grossL,cur);
+ const groups={};arr.forEach(t=>{groups[t.market]=(groups[t.market]||0)+t.amount});const entries=Object.entries(groups).sort((a,b)=>b[1]-a[1]);$('market-breakdown').innerHTML=entries.length?entries.map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)"><span>${esc(k)}</span><b class="${signClass(v)}">${esc(money(v,cur))}</b></div>`).join(''):'<div class="small">Sin datos para este período y divisa.</div>';
+}
+document.querySelectorAll('[data-period]').forEach(b=>b.addEventListener('click',()=>{period=b.dataset.period;document.querySelectorAll('[data-period]').forEach(x=>x.classList.toggle('active',x===b));renderAnalysis()}));
+$('dash-currency').addEventListener('change',renderDashboard);$('analysis-currency').addEventListener('change',renderAnalysis);
+$('export-btn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({app:'MONOLITH',version:1,exportedAt:new Date().toISOString(),trades},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='monolith-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url)});
+$('import-btn').addEventListener('click',()=>$('import-file').click());
+$('import-file').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!data||!Array.isArray(data.trades))throw new Error('Formato inválido');if(!confirm('La importación reemplazará el historial actual. ¿Continuar?'))return;trades=data.trades;persist();alert('Copia importada correctamente.');}catch(err){alert('No se pudo importar el archivo. Verificá que sea una copia JSON de MONOLITH.')}finally{e.target.value=''}});
+function refreshSelects(){const markets=[...new Set(trades.map(t=>t.market))].sort();$('filter-market').innerHTML='<option value="">Todos los mercados</option>'+markets.map(x=>`<option>${esc(x)}</option>`).join('');fillCurrencySelect($('dash-currency'));fillCurrencySelect($('analysis-currency'));fillCurrencySelect($('filter-currency'),true)}
+const oldPersist=persist;persist=function(){oldPersist();refreshSelects();renderDashboard();renderHistory();renderAnalysis()};
+$('today').textContent=new Date().toLocaleDateString('es-AR',{day:'2-digit',month:'short',year:'numeric'});resetForm();refreshSelects();renderDashboard();renderHistory();renderAnalysis();
+</script>
+</body></html>
